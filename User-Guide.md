@@ -1,51 +1,50 @@
-如何配置限流规则
+## 如何配置限流规则
 限流规则有两种存储方式：本地文件存储和集中式zookeeper存储。
-１）本地文件存储，放在classpath(ratelimiter-rule.yaml或者ratelimiter-rule.yml或者ratelimiter-rule.json)中或者通过参数配置(ratelimiter.rule.file)指定配置文件的加载路径，比如/etc/app/rule-config.yaml
-２）集中式存储，支持配置文件存放在zookeeper中，通过配置zookeeper地址和node path，来指定限流规则存放的路径。默认查询的node path为：/com/eudemon/ratelimit
+* 本地文件存储，放在classpath(ratelimiter-rule.yaml或者ratelimiter-rule.yml或者ratelimiter-rule.json)中或者通过参数配置(ratelimiter.rule.file)指定配置文件的加载路径，比如/etc/app/rule-config.yaml
+* 集中式存储，支持配置文件存放在zookeeper中，通过配置zookeeper地址和node path，来指定限流规则存放的路径。默认查询的node path为：/com/eudemon/ratelimit
 
 除此之外，为了使用灵活，限流框架暴露了更加灵活的编程接口，规则可以存储在任意位置，使用者可以自行从自己的存储中心获取规则文本，通过限流框架暴露的接口将规则文本传入，举例如下：
-`		String ruleConfigText =  "configs:\n" +
-		        "- appId: app-1\n" +
-		        "  limits:\n" +
-		        "  - api: /v1/user\n" +
-		        "    limit: 100\n" +
-		        "  - api: /v1/order\n" +
-		        "    limit: 50\n" +
-		        "- appId: app-2\n" +
-		        "  limits:\n" +
-		        "  - api: /v1/user\n" +
-		        "    limit: 50\n" +
-		        "  - api: /v1/order\n" +
-		        "    limit: 50\n";
+```java
+String ruleConfigText =  "configs:\n" +
+       "- appId: app-1\n" +
+       "  limits:\n" +
+       "  - api: /v1/user\n" +
+       "    limit: 100\n" +
+       "  - api: /v1/order\n" +
+       "    limit: 50\n" +
+       "- appId: app-2\n" +
+       "  limits:\n" +
+       "  - api: /v1/user\n" +
+       "    limit: 50\n" +
+       "  - api: /v1/order\n" +
+       "    limit: 50\n";
 
-		/* convert rule text to the intermediate format {@link UniformRuleConfigMapping } */
-		InputStream inputStream = new ByteArrayInputStream(ruleConfigText.getBytes());
-		JsonRuleConfigParser parser = new JsonRuleConfigParser();
-		UniformRuleConfigMapping mapping = parser.parse(inputStream);
+/* convert rule text to the intermediate format {@link UniformRuleConfigMapping } */
+InputStream inputStream = new ByteArrayInputStream(ruleConfigText.getBytes());
+JsonRuleConfigParser parser = new JsonRuleConfigParser();
+UniformRuleConfigMapping mapping = parser.parse(inputStream);
 
-		/* build rule from {@link UniformRuleConfigMapping }*/
-		RateLimitRule rule = new UrlRateLimitRule();
-		rule.rebuildRule(mapping);
+/* build rule from {@link UniformRuleConfigMapping }*/
+RateLimitRule rule = new UrlRateLimitRule();
+rule.rebuildRule(mapping);
 
-		/* construct {@link UrlRateLimiter } by rule. */
-		UrlRateLimiter ratelimiter = new MemoryUrlRateLimiter(rule);`
-<code>
-
-<code>
+/* construct {@link UrlRateLimiter } by rule. */
+UrlRateLimiter ratelimiter = new MemoryUrlRateLimiter(rule);`
+```
 
 除了规则存储的数据源可以任意定义之外，规则的格式也可以自行定义，限流框架暴露了更加深度的接口，支持任意格式的规则数据。举例如下：
-<code>
-		RateLimitRule rule = new UrlRateLimitRule();
-		rule.addLimit("app-1", new ApiLimit("/v1/user", 100));
-		rule.addLimit("app-1", new ApiLimit("/v1/order", 50));
-		rule.addLimit("app-2", new ApiLimit("/v1/user", 50));
-		rule.addLimit("app-2", new ApiLimit("/v1/order", 50));
-		/* construct {@link UrlRateLimiter } by rule. */
-		UrlRateLimiter ratelimiter = new MemoryUrlRateLimiter(rule);
-<code>
+```java
+RateLimitRule rule = new UrlRateLimitRule();
+rule.addLimit("app-1", new ApiLimit("/v1/user", 100));
+rule.addLimit("app-1", new ApiLimit("/v1/order", 50));
+rule.addLimit("app-2", new ApiLimit("/v1/user", 50));
+rule.addLimit("app-2", new ApiLimit("/v1/order", 50));
+/* construct {@link UrlRateLimiter } by rule. */
+UrlRateLimiter ratelimiter = new MemoryUrlRateLimiter(rule);
+```
 
 限流规则支持两种数据格式：yaml和json，举例如下：
-<code>
+```yaml
 configs:
 - appId: app-1
   limits:
@@ -59,9 +58,9 @@ configs:
     limit: 50
   - api: /v1/order
     limit: 50
-<code>
+```
 
-<code>
+```json
 { "configs": [
   {
     "appId": "app-1",
@@ -90,11 +89,11 @@ configs:
     ]
   }
 ]}
-<code>
+```
 
-支持多种参数配置方式
+## 支持多种参数配置方式
 具体的配置参数，可以参看com.eudemon.ratelimiter.env.PropertyConstants.java：
-<code>
+```java
 public class PropertyConstants {
 
   public static final String PROPERTY_KEY_PREFIX = "ratelimiter";
@@ -124,23 +123,27 @@ public class PropertyConstants {
   public static final String PROPERTY_ZOOKEEPER_RULE_PATH =
       PROPERTY_KEY_PREFIX + ".zookeeper.rule.path";
 }
-<code>
+```
 
-对于限流框架需要的参数可以通过多种方式来配置：。
+对于限流框架需要的参数可以通过多种方式来配置：
 1) 通过环境变量配置
 可以在系统环境变量中配置，比如:
+```shell
 export ratelimiter.zookeeper.address=127.0.0.1:2181
+```
 
 2) 通过JVM参数配置
 在启动应用时的，通过jvm参数指定配置，比如：
+```
 Java -Dratelimiter.zookeeper.address=127.0.0.1:2181 -jar application.jar
+```
 
 3) 通过文件配置
 支持yaml格式和properties格式的配置文件，框架加载的默认配置文件名为: ratelimiter-env.yaml or ratelimiter-env.yml or ratelimiter-env.properties
 默认的配置文件搜索路径为应用运行的classpath中。当然也可以通过指定文件路径，从指定的位置加载配置文件。
 
 Yaml配置文件举例：
-<code>
+```yaml
 ratelimiter.rule.config.source: zookeeper
 ratelimiter.rule.config.parser: yaml
 ratelimiter.redis:
@@ -153,9 +156,9 @@ ratelimiter.redis:
 ratelimiter.zookeeper:
   address: 127.0.0.0:2181
   rule.path: /com/eudemon/ratelimit
-<code>
+```
 Properties配置文件举例：
-<code>
+```properties
 ratelimiter.rule.config.source=zookeeper
 ratelimiter.rule.config.parser=yaml
 ratelimiter.redis.address=127.0.0.1:6379
@@ -166,26 +169,26 @@ ratelimiter.redis.testOnBorrow=true
 ratelimiter.redis.maxWaitMillis=10
 ratelimiter.zookeeper.address=127.0.0.1:2181
 ratelimiter.zookeeper.rule.path=/com/eudemon/ratelimit
-<code>
+```
 
 4) 编程配置
 为了方便使用者将框架集成到不同的平台或者系统，适应集成系统的配置方式，框架本身还提供了更加灵活的编程配置方式。举例如下：
 
 基于memory的限流：
-<code>
-		ZookeeperConfig zkConfig = new ZookeeperConfig();
-		zkConfig.setAddress("127.0.0.1:6379");
-		zkConfig.setPath("/com/eudemon/ratelimit");
+```java
+ZookeeperConfig zkConfig = new ZookeeperConfig();
+zkConfig.setAddress("127.0.0.1:6379");
+zkConfig.setPath("/com/eudemon/ratelimit");
 		
-		UrlRateLimiter ratelimiter = MemoryUrlRateLimiter.builder
-				.ruleParserType("yaml")
-				.ruleSourceType("zookeeper")
-				.zookeeper(zkConfig)
-				.build();
-<code>
+UrlRateLimiter ratelimiter = MemoryUrlRateLimiter.builder
+  .setRuleParserType("yaml")
+  .setRuleSourceType("zookeeper")
+  .SetZookeeperConfig(zkConfig)
+  .build();
+```
 
 基于Redis的分布式限流：
-<code>
+```java
 		ZookeeperConfig zkConfig = new ZookeeperConfig();
 		zkConfig.setAddress("127.0.0.1:6379");
 		zkConfig.setPath("/com/eudemon/ratelimit");
@@ -204,11 +207,11 @@ ratelimiter.zookeeper.rule.path=/com/eudemon/ratelimit
 				.zookeeper(zkConfig)
 				.redis(redisConfig)
 				.build();
-<code>
+```
 
 5) 默认配置
 框架本身提供了默认的配置，在不做任何配置的情况下都可以使用，默认的配置如下
-<code>
+```properties
 ratelimiter.rule.config.source=file
 ratelimiter.rule.config.parser=yaml
 ratelimiter.redis.address=null
@@ -220,23 +223,22 @@ ratelimiter.redis.maxWaitMillis=10
 ratelimiter.redis.testOnBorrow=true
 ratelimiter.zookeeper.address=null
 ratelimiter.zookeeper.rule.path=/com/eudemon/ratelimit
-<code>
+```
 
 配置加载顺序与覆盖原则：
 框架可以混合使用多种配置方式，如果有某个参数的配置在不同的配置方式中均有配置，则应用下面的优先级覆盖原则，优先级从高到低排列如下：
 编程配置>JVM参数>系统环境变量>配置文件>默认
 
-spring环境下如何使用
+## spring环境下如何使用
 Spring对于java开发来说，已经可以说是标配了。所以这里我们就举例说下，如何在spring开发环境中使用。
 1) 基于xml的配置方式
 如果基于默认配置或者非纯编程配置，在applicationContext.xml中或者其他spring xml配置文件中，像下面一行就可以了：
-<code>
+```xml
 <bean id="urlRateLimiter" class="com.eudemon.ratelimiter.DistributedUrlRateLimiter" />
-
-<code>
+```
 
 但是如果希望纯编程配置或者复用业务系统本身的配置，可以如下构造对象，稍微复杂点：
-<code>
+```xml
 	<bean id="poolConfig" class="org.apache.commons.pool2.impl.GenericObjectPoolConfig">
 		<property name="maxTotal" value="100" />
 		<property name="maxIdle" value="50" />
@@ -264,10 +266,10 @@ Spring对于java开发来说，已经可以说是标配了。所以这里我们�
 		<constructor-arg ref="jedisTaskExecutor" />
 		<constructor-arg ref="ruleConfigSource" />
 	</bean>
-<code>
+```
 
 上面稍微有些复杂，也可以使用builder类来构建，如下：
-<code>
+```xml
 	<bean id="poolConfig" class="org.apache.commons.pool2.impl.GenericObjectPoolConfig">
 		<property name="maxTotal" value="100" />
 		<property name="maxIdle" value="50" />
@@ -294,11 +296,11 @@ Spring对于java开发来说，已经可以说是标配了。所以这里我们�
 	</bean>
 	
 	<bean id="urlRateLimiter" factory-bean="urlRateLimiterBuilder" factory-method="build" />
-<code>
+```
 
 2) 基于@Configuration编程的配置方式
 举一个列子，如下：
-<code>
+```java
 @Configuration
 public class AppConfig {
 
@@ -317,9 +319,9 @@ public class AppConfig {
 	}
 
 }
-<code>
+```
 
-SPI插件二次开发
+## SPI插件二次开发
 限流框架采用SPI插件开发模式，使用者在使用框架的时候，在不需要改动框架代码的情况下，可以自行开发插件，替换掉里面的某些实现。可替换组价有：
 1) 限流规则配置格式：com.eudemon.ratelimiter.rule.parser.RuleConfigParser
 目前框架支持yaml和json格式的规则配置，用户可以实现这个接口，支持更多的限流规则格式，比如xml格式的。
@@ -339,7 +341,7 @@ com.xm.thirdparty.XmlRuleConfigParser
 
 备注：SPI的类会优先于配置使用，比如配置文件中配置了ratelimiter.rule.parser=yaml，但是如果用户自定义了支持xml格式的rule格式插件，尽管配置文件配置了使用yaml格式，但基于SPI优先于配置的事先协议，仍然会使用SPI定义的xml格式rule格式插件。
 
-应用场景与集成部署方式
+## 应用场景与集成部署方式
 限流功能和服务本身之间的架构模式有以下几种，每种架构模式都有优缺点和局限，需要权衡各种情况，来选择最合适的。
 
 1) 在接入层（API-GATEWAY）集成鉴权限流功能；
@@ -354,7 +356,7 @@ com.xm.thirdparty.XmlRuleConfigParser
 
 针对单机的限流，我们可以使用基于memory的限流接口。现在的应用都是集群部署，一方面为了性能，一方面为了高可用，一个调用方对某个接口的访问会分散在多个instance上，如果每个instance单独记录接口调用次数，没法做到服务级别的限流。所以如果要做服务级别的限流，我们可以使用针对Redis的分布式限流。但是，要特别注意的是：集群分布式限流，需要考量性能是否满足接口访问的性能(tps和响应时间)需求，参考性能测试报告：xxxxlink。
 
-容错机制及可用性
+## 容错机制及可用性
 框架的容错性和性能是我们特别关注的，我们不希望因为框架原因影响接口的成功率和响应时间。所以从以下这几个方面来做保证：
 1) 启动出错fail fast
 限流框架初始化阶段的任何异常，我们都及时的throw RuntimeException，力求不忽视任何问题，不让问题推迟到运行时暴露。
@@ -367,9 +369,21 @@ com.xm.thirdparty.XmlRuleConfigParser
 
 4) 异常情况下可用性测试
 请参看如下可用性测试报告：
-异常测试场景	测试结果和表现	是否影响业务
-Zookeeper连接超时	throw RuntimeException
-	否，因为连接zookeeper是在ratelimiter初始化阶段，throw Exception 做到 fail fast.
+| 异常测试场景       | 测试结果和表现  |  是否影响业务  |
+| --------   | -----:  | :----:  |
+| Zookeeper连接超时    | throw RuntimeException |   否，因为连接zookeeper是在ratelimiter初始化阶段，throw Exception 做到 fail fast.     |
+| 手机        |   \$12   |   12   |
+| 管线        |    \$1    |  234  |
+		
+
+
+Name | Academy | score 
+- | :-: | -: 
+Harry Potter | Gryffindor| 90 
+Hermione Granger | Gryffindor | 100 
+Draco Malfoy | Slytherin | 90
+
+	
 Zookeeper访问超时	同上	否，同上
 Zookeeper中未配置存储限流规则配置的结点	同上	否，同上
 限流规则配置文件不存在	限流不起作用	否，所有的接口请求都可以正常通过
@@ -401,7 +415,7 @@ Redis访问超时	同上	否，同上
 7) Redis高可用部署方案
 // TODO
 
-待开发功能－定期更新
+## 待开发功能－定期更新
 1) 支持Redis cluster
 2) 支持limit接口超时参数
 3) 限流规则支持指定time unit
