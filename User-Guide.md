@@ -369,30 +369,59 @@ com.xm.thirdparty.XmlRuleConfigParser
 
 4) 异常情况下可用性测试
 请参看如下可用性测试报告：
-| 异常测试场景       | 测试结果和表现  |  是否影响业务  |
-| --------   | -----:  | :----:  |
-| Zookeeper连接超时    | throw RuntimeException |   否，因为连接zookeeper是在ratelimiter初始化阶段，throw Exception 做到 fail fast.     |
-| 手机        |   \$12   |   12   |
-| 管线        |    \$1    |  234  |
+<table>
+<tr>
+  <td>异常测试场景</td>
+  <td>测试结果和表现</td>
+  <td>是否影响业务</td>
+</tr>
+<tr>
+  <td>Zookeeper连接超时</td>
+  <td>throw RuntimeException</td>
+  <td>否，因为连接zookeeper是在ratelimiter初始化阶段，throw Exception 做到 fail fast.</td>
+</tr>
+<tr>
+  <td>Zookeeper访问超时</td>
+  <td>同上</td>
+  <td>否，同上</td>
+</tr>
+<tr>
+  <td>Zookeeper中未配置存储限流规则配置的结点</td>
+  <td>同上</td>
+  <td>否，同上</td>
+</tr>
+<tr>
+  <td>限流规则配置文件不存在</td>
+  <td>限流不起作用</td>
+  <td>否，所有的接口请求都可以正常通过</td>
+</tr>
+<tr>
+  <td>限流规则配置不合法</td>
+  <td>throw ConfiguraitonResolveException</td>
+  <td>否，在ratelimiter初始化加载配置的阶段，throw RuntimeException做到fail fast.</td>
+</tr>
+<tr>
+  <td>ratelimiter类初始化失败之后（错误被catch），继续调用limit接口</td>
+  <td>throw NullPointerException</td>
+  <td>是，请看后面的建议１＆２。</td>
+</tr>
+<tr>
+  <td>Redis连接超时</td>
+  <td>throw InternalErrorException</td>
+  <td>否，因为throw的是checked exception，需要业务系统捕获</td>
+</tr>
+<tr>
+  <td>Redis访问超时</td>
+  <td>同上</td>
+  <td>否，同上</td>
+</tr>
+<tr>
+  <td>调用limit接口传入的url不合法</td>
+  <td>throw InvalidUrlException</td>
+  <td>否，同上</td>
+</tr>
+</table>
 		
-
-
-Name | Academy | score 
-- | :-: | -: 
-Harry Potter | Gryffindor| 90 
-Hermione Granger | Gryffindor | 100 
-Draco Malfoy | Slytherin | 90
-
-	
-Zookeeper访问超时	同上	否，同上
-Zookeeper中未配置存储限流规则配置的结点	同上	否，同上
-限流规则配置文件不存在	限流不起作用	否，所有的接口请求都可以正常通过
-限流规则配置不合法	throw ConfiguraitonResolveException	否，在ratelimiter初始化加载配置的阶段，throw RuntimeException做到fail fast.
-ratelimiter类初始化失败之后（错误被catch），继续调用limit接口	throw NullPointerException	是，请看后面的建议１＆２。
-Redis连接超时	throw InternalErrorException 	否，因为throw的是checked exception，需要业务系统捕获
-Redis访问超时	同上	否，同上
-调用limit接口传入的url不合法	throw InvalidUrlException	否，同上
-
 建议１：在使用ratelimiter时，不要使用lazy load的方式，建议在系统启动初始化时就将ratelimiter类初始化好，这样等到用到的时候，就不需要再加载配置，否则首次调用limit接口会耗时很多。
 建议２：建议使用ratelimiter.limit()方法的时候，捕获掉所有异常，如下：
       try {
