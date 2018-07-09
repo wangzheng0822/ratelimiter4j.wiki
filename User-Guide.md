@@ -59,7 +59,7 @@ configs:
   - api: /v1/order
     limit: 50
 ```
-
+JSON配置举例如下:
 ```json
 { "configs": [
   {
