@@ -126,18 +126,18 @@ public class PropertyConstants {
 ```
 
 对于限流框架需要的参数可以通过多种方式来配置：
-##### 1) 通过环境变量配置
+#### 1) 通过环境变量配置
 可以在系统环境变量中配置，比如:
 ```shell
 export ratelimiter.zookeeper.address=127.0.0.1:2181
 ```
-##### 2) 通过JVM参数配置
+#### 2) 通过JVM参数配置
 在启动应用时的，通过jvm参数指定配置，比如：
 ```
 Java -Dratelimiter.zookeeper.address=127.0.0.1:2181 -jar application.jar
 ```
 
-##### 3) 通过文件配置
+#### 3) 通过文件配置
 支持yaml格式和properties格式的配置文件，框架加载的默认配置文件名为: ratelimiter-env.yaml or ratelimiter-env.yml or ratelimiter-env.properties
 默认的配置文件搜索路径为应用运行的classpath中。当然也可以通过指定文件路径，从指定的位置加载配置文件。
 
@@ -170,7 +170,7 @@ ratelimiter.zookeeper.address=127.0.0.1:2181
 ratelimiter.zookeeper.rule.path=/com/eudemon/ratelimit
 ```
 
-##### 4) 编程配置
+#### 4) 编程配置
 为了方便使用者将框架集成到不同的平台或者系统，适应集成系统的配置方式，框架本身还提供了更加灵活的编程配置方式。举例如下：
 
 基于memory的限流：
@@ -208,7 +208,7 @@ UrlRateLimiter ratelimiter = DistributedUrlRateLimiter.builder
 	.build();
 ```
 
-##### 5) 默认配置
+#### 5) 默认配置
 框架本身提供了默认的配置，在不做任何配置的情况下都可以使用，默认的配置如下
 ```properties
 ratelimiter.rule.config.source=file
@@ -238,66 +238,64 @@ Spring对于java开发来说，已经可以说是标配了。所以这里我们�
 
 但是如果希望纯编程配置或者复用业务系统本身的配置，可以如下构造对象，稍微复杂点：
 ```xml
-	<bean id="poolConfig" class="org.apache.commons.pool2.impl.GenericObjectPoolConfig">
-		<property name="maxTotal" value="100" />
-		<property name="maxIdle" value="50" />
-		<property name="minIdle" value="20" />
-	</bean>
+<bean id="poolConfig" class="org.apache.commons.pool2.impl.GenericObjectPoolConfig">
+  <property name="maxTotal" value="100" />
+  <property name="maxIdle" value="50" />
+  <property name="minIdle" value="20" />
+</bean>
 
-	<bean id="jedisTaskExecutor" class="com.eudemon.ratelimiter.redis.DefaultJedisTaskExecutor">
-		<constructor-arg value="127.0.0.1" />
-		<constructor-arg value="6379" />
-		<constructor-arg value="10" />
-		<constructor-arg ref="poolConfig" />
-	</bean>
+<bean id="jedisTaskExecutor" class="com.eudemon.ratelimiter.redis.DefaultJedisTaskExecutor">
+  <constructor-arg value="127.0.0.1" />
+  <constructor-arg value="6379" />
+  <constructor-arg value="10" />
+  <constructor-arg ref="poolConfig" />
+</bean>
 
-	<bean id="ruleConfigParser"
-		class="com.eudemon.ratelimiter.rule.parser.YamlRuleConfigParser" />
+<bean id="ruleConfigParser" class="com.eudemon.ratelimiter.rule.parser.YamlRuleConfigParser" />
 
-	<bean id="ruleConfigSource"
-		class="com.eudemon.ratelimiter.rule.source.ZookeeperRuleConfigSource">
-		<constructor-arg value="127.0.0.1:2121" />
-		<constructor-arg value="/com/eudemon/ratelimit" />
-		<constructor-arg ref="ruleConfigParser" />
-	</bean>
+<bean id="ruleConfigSource" class="com.eudemon.ratelimiter.rule.source.ZookeeperRuleConfigSource">
+  <constructor-arg value="127.0.0.1:2121" />
+  <constructor-arg value="/com/eudemon/ratelimit" />
+  <constructor-arg ref="ruleConfigParser" />
+</bean>
 
-	<bean id="urlRateLimiter" class="com.eudemon.ratelimiter.DistributedUrlRateLimiter">
-		<constructor-arg ref="jedisTaskExecutor" />
-		<constructor-arg ref="ruleConfigSource" />
-	</bean>
+<bean id="urlRateLimiter" class="com.eudemon.ratelimiter.DistributedUrlRateLimiter">
+  <constructor-arg ref="jedisTaskExecutor" />
+  <constructor-arg ref="ruleConfigSource" />
+</bean>
 ```
 
 上面稍微有些复杂，也可以使用builder类来构建，如下：
 ```xml
-	<bean id="poolConfig" class="org.apache.commons.pool2.impl.GenericObjectPoolConfig">
-		<property name="maxTotal" value="100" />
-		<property name="maxIdle" value="50" />
-		<property name="minIdle" value="20" />
-	</bean>
+<bean id="poolConfig" class="org.apache.commons.pool2.impl.GenericObjectPoolConfig">
+  <property name="maxTotal" value="100" />
+  <property name="maxIdle" value="50" />
+  <property name="minIdle" value="20" />
+</bean>
 	
-	<bean id="redisConfig" class="com.eudemon.ratelimiter.env.RedisConfig">
-		<property name="ip" value="127.0.01"/>
-		<property name="port" value="6379"/>
-		<property name="timeout" value="10" />
-		<property name="poolConfig" ref="poolConfig"></property>
-	</bean>
+<bean id="redisConfig" class="com.eudemon.ratelimiter.env.RedisConfig">
+  <property name="ip" value="127.0.01"/>
+  <property name="port" value="6379"/>
+  <property name="timeout" value="10" />
+  <property name="poolConfig" ref="poolConfig"></property>
+</bean>
 	
-	<bean id="zookeeperConfig" class="com.eudemon.ratelimiter.env.ZookeeperConfig">
-		<property name="address" value="127.0.0.1:2121"/>
-		<property name="path" value="/com/eudemon/ratelimit"/>
-	</bean>
+<bean id="zookeeperConfig" class="com.eudemon.ratelimiter.env.ZookeeperConfig">
+  <property name="address" value="127.0.0.1:2121"/>
+  <property name="path" value="/com/eudemon/ratelimit"/>
+</bean>
 	
-	<bean id="urlRateLimiterBuilder" class="com.eudemon.ratelimiter.DistributedUrlRateLimiter.DistributedUrlRateLimiterbuilder">
-		<property name="redisConfig" ref="redisConfig" />
-		<property name="zookeeperConfig" ref="zookeeperConfig"/>
-		<property name="ruleParserType" value="yaml" />
-		<property name="ruleSourceType" value="zookeeper"></property>
-	</bean>
+<bean id="urlRateLimiterBuilder" class="com.eudemon.ratelimiter.DistributedUrlRateLimiter.DistributedUrlRateLimiterbuilder">
+  <property name="redisConfig" ref="redisConfig" />
+  <property name="zookeeperConfig" ref="zookeeperConfig"/>
+  <property name="ruleParserType" value="yaml" />
+  <property name="ruleSourceType" value="zookeeper"></property>
+</bean>
 	
-	<bean id="urlRateLimiter" factory-bean="urlRateLimiterBuilder" factory-method="build" />
+<bean id="urlRateLimiter" factory-bean="urlRateLimiterBuilder" factory-method="build" />
 ```
 
-##### 2) 基于@Configuration编程的配置方式
+#### 2) 基于@Configuration编程的配置方式
 举一个列子，如下：
 ```java
 @Configuration
@@ -322,13 +320,13 @@ public class AppConfig {
 
 ## SPI插件二次开发
 限流框架采用SPI插件开发模式，使用者在使用框架的时候，在不需要改动框架代码的情况下，可以自行开发插件，替换掉里面的某些实现。可替换组价有：
-##### 1) 限流规则配置格式：com.eudemon.ratelimiter.rule.parser.RuleConfigParser
+#### 1) 限流规则配置格式：com.eudemon.ratelimiter.rule.parser.RuleConfigParser
 目前框架支持yaml和json格式的规则配置，用户可以实现这个接口，支持更多的限流规则格式，比如xml格式的。
 
-##### 2) 限流规则配置存储：com.eudemon.ratelimiter.rule.source.RuleConfigSource
+#### 2) 限流规则配置存储：com.eudemon.ratelimiter.rule.source.RuleConfigSource
 目前框架支持从本地文件和zookeeper中加载配置文件，用户可以实现这个接口，支持自定义的规则存储方式，比如redis或mysql存储规则。
 
-##### 3) 限流规则内存数据结构：com.eudemon.ratelimiter.rule.RateLimitRule
+#### 3) 限流规则内存数据结构：com.eudemon.ratelimiter.rule.RateLimitRule
 目前框架实现了基于trie tree数据结构的限流规则增删改查类，可以实现快速的插入一条限流规则，查询某个接口的限流规则，实验证明trie tree这种数据结构非常适合像url这种具有分级目录且目录重复度高的接口格式。用户也可以通过SPI实现RateLimitRule接口，自行实现限流规则增删改查类，比如通过正则表达式来做查询限流规则。
 
 只需要将自动的插件，放到/META-INF/services目录下，文件名称如下：
@@ -347,14 +345,14 @@ com.xm.thirdparty.XmlRuleConfigParser
 ## 应用场景与集成部署方式
 限流功能和服务本身之间的架构模式有以下几种，每种架构模式都有优缺点和局限，需要权衡各种情况，来选择最合适的。
 
-##### 1) 在接入层（API-GATEWAY）集成鉴权限流功能；
+#### 1) 在接入层（API-GATEWAY）集成鉴权限流功能；
 这种方式是在微服务的架构下，有api-gateway的前提下最合理的架构模式。在公司内部没有统一的api-gateway的情况下，我们可以移步其他两种部署模式。单instance部署的api-gateway，我们可以使用基于memory的限流接口，多instance部署的api-gateway集群，我们可以使用基于redis的分布式限流接口。
 
-##### 2) 包裹限流框架作为独立服务系统，通过远程调用的方式与应用系统交互；
+#### 2) 包裹限流框架作为独立服务系统，通过远程调用的方式与应用系统交互；
 接口请求过来之后，应用系统会调用限流系统，限流系统告诉接口系统此接口是否有权限，是否超过了限流阈值。
 缺点是：需要部署另一个系统，增加了运维成本。而且，如果公司内部很多系统都需要鉴权限流，要么就要针对每个接口系统分别部署一个独立鉴权限流系统，要么就要解决多个接口系统使用同一个鉴权限流系统的多租户问题。
 
-##### 3) 将鉴权限流作为独立的jar包，集成到应用系统内；
+#### 3) 将鉴权限流作为独立的jar包，集成到应用系统内；
 这种架构模式不需要再独立部署服务，减少了运维成本，但鉴权限流代码会跟业务代码有一些耦合，为了解决这个问题，我们将鉴权限流作为独立的jar包开发，并且针对spring项目提供了spring-boot-starter，代码尽量可插拔易集成，能够尽量跟业务代码松耦合。
 
 针对单机的限流，我们可以使用基于memory的限流接口。现在的应用都是集群部署，一方面为了性能，一方面为了高可用，一个调用方对某个接口的访问会分散在多个instance上，如果每个instance单独记录接口调用次数，没法做到服务级别的限流。所以如果要做服务级别的限流，我们可以使用针对Redis的分布式限流。但是，要特别注意的是：集群分布式限流，需要考量性能是否满足接口访问的性能(tps和响应时间)需求，参考性能测试报告：xxxxlink。
@@ -364,13 +362,13 @@ com.xm.thirdparty.XmlRuleConfigParser
 ##### 1) 启动出错fail fast
 限流框架初始化阶段的任何异常，我们都及时的throw RuntimeException，力求不忽视任何问题，不让问题推迟到运行时暴露。
 
-##### 2) 运行时高度容错
+#### 2) 运行时高度容错
 对于系统性错误，我们及时catch exception，不管是checked还是runtime exception，保证这个框架的任何报错都不会影响到集成系统。
 
-##### 3) 超时时间设置
+#### 3) 超时时间设置
 对于需要wait的操作，比如io, 锁，外部调用等，我们都设置了超时时间，用户也可以自定超时时间，保证不会因为无限等待，导致影响业务系统的响应时间。
 
-##### <4) 异常情况下可用性测试
+#### <4) 异常情况下可用性测试
 请参看如下可用性测试报告：
 <table>
 <tr>
@@ -425,7 +423,7 @@ com.xm.thirdparty.XmlRuleConfigParser
 </tr>
 </table>
 		
-<b>建议１</b>：在使用ratelimiter时，不要使用lazy load的方式，建议在系统启动初始化时就将ratelimiter类初始化好，这样等到用到的时候，就不需要再加载配置，否则首次调用limit接口会耗时很多。
+<b>建议１</b>：在使用ratelimiter时，不要使用lazy load的方式，建议在系统启动初始化时就将ratelimiter类初始化好，这样等到用到的时候，就不需要再加载配置，否则首次调用limit接口会耗时很多。<br>
 <b>建议２</b>：建议使用ratelimiter.limit()方法的时候，捕获掉所有异常，如下：
 ```java
 try {
@@ -439,18 +437,18 @@ try {
 }
 ```
 
-##### 5) 全面的性能测试
+#### 5) 全面的性能测试
 详细的性能测试请看benchmark: link
 
-##### 6) 单元测试(覆盖率>60%)
+#### 6) 单元测试(覆盖率>60%)
 单元测试报告如下：
 
 ## 待开发功能－定期更新
-1) 支持Redis cluster
-2) 支持limit接口超时参数
-3) 限流规则支持指定time unit
-4) 支持不区分app ID的限流模式
-5) 支持并发限制
-6) 限流规则支持GET/POST等http schema
-7) 开发更高性能的分布式限流算法
+* 支持Redis cluster
+* 支持limit接口超时参数
+* 限流规则支持指定time unit
+* 支持不区分app ID的限流模式
+* 支持并发限制
+* 限流规则支持GET/POST等http schema
+* 开发更高性能的分布式限流算法
 
