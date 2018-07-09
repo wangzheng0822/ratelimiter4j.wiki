@@ -126,19 +126,18 @@ public class PropertyConstants {
 ```
 
 对于限流框架需要的参数可以通过多种方式来配置：
-1) 通过环境变量配置
+##### 1) 通过环境变量配置
 可以在系统环境变量中配置，比如:
 ```shell
 export ratelimiter.zookeeper.address=127.0.0.1:2181
 ```
-
-2) 通过JVM参数配置
+##### 2) 通过JVM参数配置
 在启动应用时的，通过jvm参数指定配置，比如：
 ```
 Java -Dratelimiter.zookeeper.address=127.0.0.1:2181 -jar application.jar
 ```
 
-3) 通过文件配置
+##### 3) 通过文件配置
 支持yaml格式和properties格式的配置文件，框架加载的默认配置文件名为: ratelimiter-env.yaml or ratelimiter-env.yml or ratelimiter-env.properties
 默认的配置文件搜索路径为应用运行的classpath中。当然也可以通过指定文件路径，从指定的位置加载配置文件。
 
@@ -171,7 +170,7 @@ ratelimiter.zookeeper.address=127.0.0.1:2181
 ratelimiter.zookeeper.rule.path=/com/eudemon/ratelimit
 ```
 
-4) 编程配置
+##### 4) 编程配置
 为了方便使用者将框架集成到不同的平台或者系统，适应集成系统的配置方式，框架本身还提供了更加灵活的编程配置方式。举例如下：
 
 基于memory的限流：
@@ -189,27 +188,27 @@ UrlRateLimiter ratelimiter = MemoryUrlRateLimiter.builder
 
 基于Redis的分布式限流：
 ```java
-		ZookeeperConfig zkConfig = new ZookeeperConfig();
-		zkConfig.setAddress("127.0.0.1:6379");
-		zkConfig.setPath("/com/eudemon/ratelimit");
+ZookeeperConfig zkConfig = new ZookeeperConfig();
+zkConfig.setAddress("127.0.0.1:6379");
+zkConfig.setPath("/com/eudemon/ratelimit");
 		
-	    GenericObjectPoolConfig poolConfig = new GenericObjectPoolConfig();
-	    poolConfig.setMaxTotal(200);
+GenericObjectPoolConfig poolConfig = new GenericObjectPoolConfig();
+poolConfig.setMaxTotal(200);
 	    
-		RedisConfig redisConfig = new RedisConfig();
-		redisConfig.setIp("127.0.01:6379");
-		redisConfig.setTimeout(10);
-		redisConfig.setPoolConfig(poolConfig);
+RedisConfig redisConfig = new RedisConfig();
+redisConfig.setIp("127.0.01:6379");
+redisConfig.setTimeout(10);
+redisConfig.setPoolConfig(poolConfig);
 		
-		UrlRateLimiter ratelimiter = DistributedUrlRateLimiter.builder
-				.ruleParserType("yaml")
-				.ruleSourceType("zookeeper")
-				.zookeeper(zkConfig)
-				.redis(redisConfig)
-				.build();
+UrlRateLimiter ratelimiter = DistributedUrlRateLimiter.builder
+	.ruleParserType("yaml")
+	.ruleSourceType("zookeeper")
+	.zookeeper(zkConfig)
+	.redis(redisConfig)
+	.build();
 ```
 
-5) 默认配置
+##### 5) 默认配置
 框架本身提供了默认的配置，在不做任何配置的情况下都可以使用，默认的配置如下
 ```properties
 ratelimiter.rule.config.source=file
@@ -225,13 +224,13 @@ ratelimiter.zookeeper.address=null
 ratelimiter.zookeeper.rule.path=/com/eudemon/ratelimit
 ```
 
-配置加载顺序与覆盖原则：
+<b>配置加载顺序与覆盖原则：</b>
 框架可以混合使用多种配置方式，如果有某个参数的配置在不同的配置方式中均有配置，则应用下面的优先级覆盖原则，优先级从高到低排列如下：
 编程配置>JVM参数>系统环境变量>配置文件>默认
 
 ## spring环境下如何使用
 Spring对于java开发来说，已经可以说是标配了。所以这里我们就举例说下，如何在spring开发环境中使用。
-1) 基于xml的配置方式
+##### 1) 基于xml的配置方式
 如果基于默认配置或者非纯编程配置，在applicationContext.xml中或者其他spring xml配置文件中，像下面一行就可以了：
 ```xml
 <bean id="urlRateLimiter" class="com.eudemon.ratelimiter.DistributedUrlRateLimiter" />
@@ -298,7 +297,7 @@ Spring对于java开发来说，已经可以说是标配了。所以这里我们�
 	<bean id="urlRateLimiter" factory-bean="urlRateLimiterBuilder" factory-method="build" />
 ```
 
-2) 基于@Configuration编程的配置方式
+##### 2) 基于@Configuration编程的配置方式
 举一个列子，如下：
 ```java
 @Configuration
@@ -323,51 +322,55 @@ public class AppConfig {
 
 ## SPI插件二次开发
 限流框架采用SPI插件开发模式，使用者在使用框架的时候，在不需要改动框架代码的情况下，可以自行开发插件，替换掉里面的某些实现。可替换组价有：
-1) 限流规则配置格式：com.eudemon.ratelimiter.rule.parser.RuleConfigParser
+##### 1) 限流规则配置格式：com.eudemon.ratelimiter.rule.parser.RuleConfigParser
 目前框架支持yaml和json格式的规则配置，用户可以实现这个接口，支持更多的限流规则格式，比如xml格式的。
 
-2) 限流规则配置存储：com.eudemon.ratelimiter.rule.source.RuleConfigSource
+##### 2) 限流规则配置存储：com.eudemon.ratelimiter.rule.source.RuleConfigSource
 目前框架支持从本地文件和zookeeper中加载配置文件，用户可以实现这个接口，支持自定义的规则存储方式，比如redis或mysql存储规则。
 
-3) 限流规则内存数据结构：com.eudemon.ratelimiter.rule.RateLimitRule
+##### 3) 限流规则内存数据结构：com.eudemon.ratelimiter.rule.RateLimitRule
 目前框架实现了基于trie tree数据结构的限流规则增删改查类，可以实现快速的插入一条限流规则，查询某个接口的限流规则，实验证明trie tree这种数据结构非常适合像url这种具有分级目录且目录重复度高的接口格式。用户也可以通过SPI实现RateLimitRule接口，自行实现限流规则增删改查类，比如通过正则表达式来做查询限流规则。
 
 只需要将自动的插件，放到/META-INF/services目录下，文件名称如下：
+```java
 com.eudemon.ratelimiter.rule.parser.RuleConfigParser
 com.eudemon.ratelimiter.rule.source.RuleConfigSource
 com.eudemon.ratelimiter.rule.RateLimitRule
+```
 文件内容即为用户自定的插件类的路径，比如：
+```java
 com.xm.thirdparty.XmlRuleConfigParser
+```
 
-备注：SPI的类会优先于配置使用，比如配置文件中配置了ratelimiter.rule.parser=yaml，但是如果用户自定义了支持xml格式的rule格式插件，尽管配置文件配置了使用yaml格式，但基于SPI优先于配置的事先协议，仍然会使用SPI定义的xml格式rule格式插件。
+<b>备注</b>：SPI的类会优先于配置使用，比如配置文件中配置了ratelimiter.rule.parser=yaml，但是如果用户自定义了支持xml格式的rule格式插件，尽管配置文件配置了使用yaml格式，但基于SPI优先于配置的事先协议，仍然会使用SPI定义的xml格式rule格式插件。
 
 ## 应用场景与集成部署方式
 限流功能和服务本身之间的架构模式有以下几种，每种架构模式都有优缺点和局限，需要权衡各种情况，来选择最合适的。
 
-1) 在接入层（API-GATEWAY）集成鉴权限流功能；
+##### 1) 在接入层（API-GATEWAY）集成鉴权限流功能；
 这种方式是在微服务的架构下，有api-gateway的前提下最合理的架构模式。在公司内部没有统一的api-gateway的情况下，我们可以移步其他两种部署模式。单instance部署的api-gateway，我们可以使用基于memory的限流接口，多instance部署的api-gateway集群，我们可以使用基于redis的分布式限流接口。
 
-2) 包裹限流框架作为独立服务系统，通过远程调用的方式与应用系统交互；
+##### 2) 包裹限流框架作为独立服务系统，通过远程调用的方式与应用系统交互；
 接口请求过来之后，应用系统会调用限流系统，限流系统告诉接口系统此接口是否有权限，是否超过了限流阈值。
 缺点是：需要部署另一个系统，增加了运维成本。而且，如果公司内部很多系统都需要鉴权限流，要么就要针对每个接口系统分别部署一个独立鉴权限流系统，要么就要解决多个接口系统使用同一个鉴权限流系统的多租户问题。
 
-3) 将鉴权限流作为独立的jar包，集成到应用系统内；
+##### 3) 将鉴权限流作为独立的jar包，集成到应用系统内；
 这种架构模式不需要再独立部署服务，减少了运维成本，但鉴权限流代码会跟业务代码有一些耦合，为了解决这个问题，我们将鉴权限流作为独立的jar包开发，并且针对spring项目提供了spring-boot-starter，代码尽量可插拔易集成，能够尽量跟业务代码松耦合。
 
 针对单机的限流，我们可以使用基于memory的限流接口。现在的应用都是集群部署，一方面为了性能，一方面为了高可用，一个调用方对某个接口的访问会分散在多个instance上，如果每个instance单独记录接口调用次数，没法做到服务级别的限流。所以如果要做服务级别的限流，我们可以使用针对Redis的分布式限流。但是，要特别注意的是：集群分布式限流，需要考量性能是否满足接口访问的性能(tps和响应时间)需求，参考性能测试报告：xxxxlink。
 
 ## 容错机制及可用性
 框架的容错性和性能是我们特别关注的，我们不希望因为框架原因影响接口的成功率和响应时间。所以从以下这几个方面来做保证：
-1) 启动出错fail fast
+##### 1) 启动出错fail fast
 限流框架初始化阶段的任何异常，我们都及时的throw RuntimeException，力求不忽视任何问题，不让问题推迟到运行时暴露。
 
-2) 运行时高度容错
+##### 2) 运行时高度容错
 对于系统性错误，我们及时catch exception，不管是checked还是runtime exception，保证这个框架的任何报错都不会影响到集成系统。
 
-3) 超时时间设置
+##### 3) 超时时间设置
 对于需要wait的操作，比如io, 锁，外部调用等，我们都设置了超时时间，用户也可以自定超时时间，保证不会因为无限等待，导致影响业务系统的响应时间。
 
-4) 异常情况下可用性测试
+##### <4) 异常情况下可用性测试
 请参看如下可用性测试报告：
 <table>
 <tr>
@@ -422,27 +425,25 @@ com.xm.thirdparty.XmlRuleConfigParser
 </tr>
 </table>
 		
-建议１：在使用ratelimiter时，不要使用lazy load的方式，建议在系统启动初始化时就将ratelimiter类初始化好，这样等到用到的时候，就不需要再加载配置，否则首次调用limit接口会耗时很多。
-建议２：建议使用ratelimiter.limit()方法的时候，捕获掉所有异常，如下：
-      try {
-        ratelimiter.limit("app1", "http://www.test.com/user/24607172");
-      } catch (OverloadException e) {
-        // do business logic
-      } catch (InvalidUrlException | InternalErrorException e) {
-        // do business logic
-      } catch(Exception e) {
-        // do business logic
-      }
+<b>建议１</b>：在使用ratelimiter时，不要使用lazy load的方式，建议在系统启动初始化时就将ratelimiter类初始化好，这样等到用到的时候，就不需要再加载配置，否则首次调用limit接口会耗时很多。
+<b>建议２</b>：建议使用ratelimiter.limit()方法的时候，捕获掉所有异常，如下：
+```java
+try {
+  ratelimiter.limit("app1", "http://www.test.com/user/24607172");
+} catch (OverloadException e) {
+  // do business logic
+} catch (InvalidUrlException | InternalErrorException e) {
+  // do business logic
+} catch(Exception e) {
+  // do business logic
+}
+```
 
-5) 全面的性能测试
+##### 5) 全面的性能测试
 详细的性能测试请看benchmark: link
 
-6) 单元测试(覆盖率>60%)
+##### 6) 单元测试(覆盖率>60%)
 单元测试报告如下：
- 
-
-7) Redis高可用部署方案
-// TODO
 
 ## 待开发功能－定期更新
 1) 支持Redis cluster
