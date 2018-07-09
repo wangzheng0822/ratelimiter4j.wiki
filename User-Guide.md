@@ -442,7 +442,7 @@ try {
 
 #### 6) 单元测试(覆盖率>60%)
 单元测试报告如下：
-
+![unit tests](https://github.com/wangzheng0822/markdownphotos/blob/master/pics/jacoco.png)
 ## 待开发功能－定期更新
 * 支持Redis cluster
 * 支持limit接口超时参数
